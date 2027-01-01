@@ -11,6 +11,7 @@ import android.os.Looper
 import android.os.Message
 import android.os.PowerManager
 import android.util.Log
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
@@ -47,7 +48,9 @@ class LockscreenOverlayAccessibilityService : LifecycleAccessibilityService() {
 
         private val WINDOW_MANAGER_FLAGS = arrayOf(
             WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
         )
 
         fun sendState(state: OverlayState) {
@@ -173,6 +176,9 @@ class LockscreenOverlayAccessibilityService : LifecycleAccessibilityService() {
         ).apply {
             width = WindowManager.LayoutParams.WRAP_CONTENT
             height = WindowManager.LayoutParams.WRAP_CONTENT
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            layoutInDisplayCutoutMode =
+                WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
         }
     }
 
@@ -344,11 +350,19 @@ class LockscreenOverlayAccessibilityService : LifecycleAccessibilityService() {
         current.title.text = text
         current.title.setTextColor(colour)
         current.title.setShadowEnabled(shadow)
-        layoutParams.y = yPos
+        //yPos is the offset of the overlay's centre from the centre of the screen, matching the
+        //position screen, so convert it to the top edge in screen coordinates
+        val overlayHeight = current.binding.root.measureSize(windowManager).second
+        layoutParams.y = windowManager.screenHeightPx() / 2 + yPos - overlayHeight / 2
         try {
             windowManager.addView(current.binding.root, layoutParams)
         }catch (e: IllegalStateException){
-            //Already added
+            //Already added, just move it
+            try {
+                windowManager.updateViewLayout(current.binding.root, layoutParams)
+            }catch (e: IllegalArgumentException){
+                //Removed in the meantime
+            }
         }
         if(icon is AnimatedVectorDrawable){
             icon.start()
@@ -366,6 +380,16 @@ class LockscreenOverlayAccessibilityService : LifecycleAccessibilityService() {
             }
         }else{
             current.binding.root.setOnClickListener(null)
+        }
+        val onLongClick = (state as? OverlayState.Shown)?.onLongClick
+        if(onLongClick != null) {
+            current.binding.root.setOnLongClickListener {
+                onLongClick()
+                true
+            }
+        }else{
+            current.binding.root.setOnLongClickListener(null)
+            current.binding.root.isLongClickable = false
         }
     }
 

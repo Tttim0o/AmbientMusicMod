@@ -2,6 +2,7 @@ package com.kieronquinn.app.ambientmusicmod.model.lockscreenoverlay
 
 import android.os.Parcelable
 import androidx.annotation.DrawableRes
+import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 
 @Parcelize
@@ -22,7 +23,10 @@ sealed class OverlayState: Parcelable {
         val contentAfterBullet: CharSequence?,
         val endTime: Long,
         val onClick: () -> Unit
-    ): OverlayState()
+    ): OverlayState() {
+        @IgnoredOnParcel
+        var onLongClick: (() -> Unit)? = null
+    }
 
     @Parcelize
     data class IconOnly(

@@ -24,6 +24,7 @@ interface SettingsRepository {
     val lockscreenOverlayStyle: AmbientMusicModSetting<LockscreenOverlayStyle>
     val lockscreenOverlayYPos: AmbientMusicModSetting<Int>
     val lockscreenOverlayClicked: AmbientMusicModSetting<LockscreenOnTrackClicked>
+    val lockscreenOverlayLongClicked: AmbientMusicModSetting<LockscreenOnTrackClicked>
     val lockscreenOverlayColour: AmbientMusicModSetting<OverlayTextColour>
     val lockscreenOverlayCustomColour: AmbientMusicModSetting<Int>
     val lockscreenOverlayShadowEnabled: AmbientMusicModSetting<Boolean>
@@ -62,6 +63,22 @@ interface SettingsRepository {
         HISTORY(
             R.string.lockscreen_on_track_clicked_history_title,
             R.string.lockscreen_on_track_clicked_history_content
+        ),
+        COPY(
+            R.string.lockscreen_on_track_clicked_copy_title,
+            R.string.lockscreen_on_track_clicked_copy_content
+        ),
+        SPOTIFY(
+            R.string.lockscreen_on_track_clicked_spotify_title,
+            R.string.lockscreen_on_track_clicked_spotify_content
+        ),
+        YOUTUBE_MUSIC(
+            R.string.lockscreen_on_track_clicked_youtube_music_title,
+            R.string.lockscreen_on_track_clicked_youtube_music_content
+        ),
+        FAVOURITE(
+            R.string.lockscreen_on_track_clicked_favourite_title,
+            R.string.lockscreen_on_track_clicked_favourite_content
         ),
         NOTHING(
             R.string.lockscreen_on_track_clicked_nothing_title,
@@ -180,6 +197,9 @@ class SettingsRepositoryImpl(
         private const val LOCK_SCREEN_OVERLAY_ON_TRACK_CLICKED = "lock_screen_overlay_on_track_clicked"
         private val DEFAULT_LOCK_SCREEN_OVERLAY_ON_TRACK_CLICKED = LockscreenOnTrackClicked.ASSISTANT
 
+        private const val LOCK_SCREEN_OVERLAY_ON_TRACK_LONG_CLICKED = "lock_screen_overlay_on_track_long_clicked"
+        private val DEFAULT_LOCK_SCREEN_OVERLAY_ON_TRACK_LONG_CLICKED = LockscreenOnTrackClicked.COPY
+
         private const val LOCK_SCREEN_OVERLAY_Y_POS = "lock_screen_overlay_y_pos"
         private const val DEFAULT_LOCK_SCREEN_Y_POS = 0
 
@@ -264,6 +284,10 @@ class SettingsRepositoryImpl(
 
     override val lockscreenOverlayClicked = enum(
         LOCK_SCREEN_OVERLAY_ON_TRACK_CLICKED, DEFAULT_LOCK_SCREEN_OVERLAY_ON_TRACK_CLICKED
+    )
+
+    override val lockscreenOverlayLongClicked = enum(
+        LOCK_SCREEN_OVERLAY_ON_TRACK_LONG_CLICKED, DEFAULT_LOCK_SCREEN_OVERLAY_ON_TRACK_LONG_CLICKED
     )
 
     override val lockscreenOverlayColour = enum(

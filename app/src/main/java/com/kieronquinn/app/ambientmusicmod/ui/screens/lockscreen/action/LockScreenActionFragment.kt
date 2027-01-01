@@ -26,6 +26,9 @@ class LockScreenActionFragment: BaseSettingsFragment(), BackAvailable {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        viewModel.setLongPress(
+            arguments?.getBoolean(LockScreenActionViewModel.ARG_LONG_PRESS) ?: false
+        )
         setupState()
     }
 

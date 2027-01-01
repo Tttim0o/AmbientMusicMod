@@ -262,13 +262,30 @@
     <string name="lockscreen_overlay_text_colour_palette_neutral1">Neutral 1</string>
     <string name="lockscreen_overlay_text_colour_palette_neutral2">Neutral 2</string>
 
-    <string name="lockscreen_position_toast">Drag to move, long press background to reset</string>
+    <string name="lockscreen_position_toast">Drag to move, use the buttons to fine tune. Choose a screenshot of your lock screen to preview it exactly.</string>
+    <string name="lockscreen_position_choose_screenshot">Choose lock screen screenshot</string>
+    <string name="lockscreen_position_reset">Reset</string>
+    <string name="lockscreen_position_value">Offset from screen centre: %1$d px</string>
 
     <string name="lockscreen_overlay_on_clicked_title">Tap Action</string>
     <string name="lockscreen_on_track_clicked_assistant_title">Ask Google</string>
     <string name="lockscreen_on_track_clicked_assistant_content">Open the Assistant to the recognised track, with lyrics and more info</string>
     <string name="lockscreen_on_track_clicked_history_title">Now Playing History</string>
     <string name="lockscreen_on_track_clicked_history_content">Show your Now Playing History</string>
+    <string name="lockscreen_overlay_on_long_clicked">Long Press Action</string>
+    <string name="lockscreen_overlay_on_long_clicked_content">Select an action to run when a track is pressed and held: %1s</string>
+    <string name="lockscreen_on_track_clicked_copy_title">Copy Track</string>
+    <string name="lockscreen_on_track_clicked_copy_content">Copy the track and artist to the clipboard</string>
+    <string name="lockscreen_on_track_clicked_spotify_title">Search in Spotify</string>
+    <string name="lockscreen_on_track_clicked_spotify_content">Open a Spotify search for the track. Requires unlocking</string>
+    <string name="lockscreen_on_track_clicked_youtube_music_title">Search in YouTube Music</string>
+    <string name="lockscreen_on_track_clicked_youtube_music_content">Open a YouTube Music search for the track. Requires unlocking</string>
+    <string name="lockscreen_on_track_clicked_favourite_title">Add to Favourites</string>
+    <string name="lockscreen_on_track_clicked_favourite_content">Mark the track as a favourite in the history</string>
+    <string name="lockscreen_unlock_message_open_track">Unlock to open the track</string>
+    <string name="lockscreen_track_copied">Track copied</string>
+    <string name="lockscreen_track_favourited">Added to favourites</string>
+    <string name="lockscreen_track_not_in_history">Track is not in the history yet</string>
     <string name="lockscreen_on_track_clicked_nothing_title">Do Nothing</string>
     <string name="lockscreen_on_track_clicked_nothing_content">Do nothing when tapped. If you are struggling to find a location on the lockscreen which does not interfere with buttons, use this option</string>
 

@@ -3,9 +3,11 @@ package com.kieronquinn.app.ambientmusicmod.ui.screens.lockscreen
 import android.content.Context
 import android.graphics.Color
 import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kieronquinn.app.ambientmusicmod.R
+import com.kieronquinn.app.ambientmusicmod.ui.screens.lockscreen.action.LockScreenActionViewModel
 import com.kieronquinn.app.ambientmusicmod.components.navigation.ContainerNavigation
 import com.kieronquinn.app.ambientmusicmod.components.navigation.RootNavigation
 import com.kieronquinn.app.ambientmusicmod.model.lockscreenoverlay.LockscreenOverlayStyle
@@ -39,6 +41,7 @@ abstract class LockScreenViewModel: ViewModel() {
 
     abstract fun onPositionClicked()
     abstract fun onClickActionClicked()
+    abstract fun onLongClickActionClicked()
     abstract fun reload()
 
     sealed class State {
@@ -48,6 +51,7 @@ abstract class LockScreenViewModel: ViewModel() {
             val enhancedEnabled: Boolean,
             val style: LockscreenOverlayStyle,
             val clickAction: SettingsRepository.LockscreenOnTrackClicked,
+            val longClickAction: SettingsRepository.LockscreenOnTrackClicked,
             val onDemandAvailable: Boolean,
             val onDemandEnabled: Boolean,
             val overlayTextColour: String,
@@ -101,6 +105,7 @@ class LockScreenViewModelImpl(
     private val overlayCustomTextColour = settingsRepository.lockscreenOverlayCustomColour
     private val overlayShadowEnabled = settingsRepository.lockscreenOverlayShadowEnabled
     private val clicked = settingsRepository.lockscreenOverlayClicked
+    private val longClicked = settingsRepository.lockscreenOverlayLongClicked
     private val onDemandLockscreenEnabled = settingsRepository.onDemandLockscreenEnabled
 
     private val reloadBus = MutableStateFlow(System.currentTimeMillis())
@@ -147,7 +152,9 @@ class LockScreenViewModelImpl(
     override val state = combine(
         overlay,
         combinedStyle,
-        clicked.asFlow(),
+        combine(clicked.asFlow(), longClicked.asFlow()) { click, longClick ->
+            Pair(click, longClick)
+        },
         onDemand,
         systemUiPackageName
     ) { overlay, style, clicked, demand, packageName ->
@@ -155,7 +162,8 @@ class LockScreenViewModelImpl(
             overlay.first,
             overlay.second,
             style.first,
-            clicked,
+            clicked.first,
+            clicked.second,
             demand.first,
             demand.second,
             style.second,
@@ -226,6 +234,15 @@ class LockScreenViewModelImpl(
     override fun onClickActionClicked() {
         viewModelScope.launch {
             navigation.navigate(LockScreenFragmentDirections.actionLockScreenFragmentToLockScreenActionFragment())
+        }
+    }
+
+    override fun onLongClickActionClicked() {
+        viewModelScope.launch {
+            navigation.navigate(
+                R.id.action_lockScreenFragment_to_lockScreenActionFragment,
+                bundleOf(LockScreenActionViewModel.ARG_LONG_PRESS to true)
+            )
         }
     }
 

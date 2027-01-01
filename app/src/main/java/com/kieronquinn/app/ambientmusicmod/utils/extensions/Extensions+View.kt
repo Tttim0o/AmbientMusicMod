@@ -115,6 +115,15 @@ fun View.measureSize(windowManager: WindowManager): Pair<Int, Int> {
     return Pair(measuredWidth, measuredHeight)
 }
 
+fun WindowManager.screenHeightPx(): Int {
+    return if(android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+        maximumWindowMetrics.bounds.height()
+    }else{
+        @Suppress("DEPRECATION")
+        defaultDisplay.height
+    }
+}
+
 fun View.getCenterXExactY(windowManager: WindowManager, yPos: Int): Pair<Int, Int> {
     val size = measureSize(windowManager)
     val centerX = windowManager.defaultDisplay.width / 2f

@@ -104,6 +104,15 @@ class LockScreenFragment: BaseSettingsFragment(), BackAvailable {
             R.drawable.ic_lockscreen_click_action,
             onClick = viewModel::onClickActionClicked
         )
+        val longClickAction = GenericSettingsItem.Setting(
+            getString(R.string.lockscreen_overlay_on_long_clicked),
+            getString(
+                R.string.lockscreen_overlay_on_long_clicked_content,
+                getString(state.longClickAction.title)
+            ),
+            R.drawable.ic_lockscreen_click_action,
+            onClick = viewModel::onLongClickActionClicked
+        )
         val onDemand = if(state.onDemandAvailable){
             GenericSettingsItem.SwitchSetting(
                 state.onDemandEnabled,
@@ -122,7 +131,7 @@ class LockScreenFragment: BaseSettingsFragment(), BackAvailable {
             ) {}
         }else null
         return listOfNotNull(
-            switch, header, enhancedSetting, clickAction, textColour, shadow, onDemand, ownerInfo, systemUi, LockScreenSettingsItem.Footer
+            switch, header, enhancedSetting, clickAction, longClickAction, textColour, shadow, onDemand, ownerInfo, systemUi, LockScreenSettingsItem.Footer
         )
     }
 

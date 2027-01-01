@@ -4,14 +4,18 @@ import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
 import android.provider.Settings
 import android.text.TextPaint
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.LifecycleService
 import androidx.lifecycle.lifecycleScope
 import com.kieronquinn.app.ambientmusicmod.BuildConfig
@@ -27,6 +31,7 @@ import com.kieronquinn.app.ambientmusicmod.model.settings.BannerMessage
 import com.kieronquinn.app.ambientmusicmod.repositories.AccessibilityRepository
 import com.kieronquinn.app.ambientmusicmod.repositories.BedtimeRepository
 import com.kieronquinn.app.ambientmusicmod.repositories.DeviceConfigRepository
+import com.kieronquinn.app.ambientmusicmod.repositories.HistoryRepository
 import com.kieronquinn.app.ambientmusicmod.repositories.RecognitionRepository
 import com.kieronquinn.app.ambientmusicmod.repositories.RecognitionRepository.RecognitionState
 import com.kieronquinn.app.ambientmusicmod.repositories.RecognitionRepository.RecognitionState.ErrorReason
@@ -64,6 +69,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -84,6 +90,7 @@ class AmbientMusicModForegroundService: LifecycleService() {
     private val accessibility by inject<AccessibilityRepository>()
     private val shizuku by inject<ShizukuServiceRepository>()
     private val widgetRepository by inject<WidgetRepository>()
+    private val historyRepository by inject<HistoryRepository>()
     private var overlayTimeoutJob: Job? = null
 
     private val notificationManager by lazy {
@@ -261,7 +268,9 @@ class AmbientMusicModForegroundService: LifecycleService() {
                     state.recognitionResult.trackName,
                     state.recognitionResult.artist,
                     endTime
-                ) { onOverlayTrackClicked(state) }
+                ) { onOverlayTrackClicked(state) }.also {
+                    it.onLongClick = { onOverlayTrackLongClicked(state) }
+                }
             }
             is RecognitionState.Failed -> {
                 if(state.recognitionFailure.source == RecognitionSource.ON_DEMAND){
@@ -568,12 +577,25 @@ class AmbientMusicModForegroundService: LifecycleService() {
     }
 
     private fun onOverlayTrackClicked(state: RecognitionState.Recognised) = whenCreated {
-        when(settings.lockscreenOverlayClicked.get()) {
+        performTrackAction(settings.lockscreenOverlayClicked.get(), state)
+    }
+
+    private fun onOverlayTrackLongClicked(state: RecognitionState.Recognised) = whenCreated {
+        performTrackAction(settings.lockscreenOverlayLongClicked.get(), state)
+    }
+
+    private suspend fun performTrackAction(
+        action: LockscreenOnTrackClicked,
+        state: RecognitionState.Recognised
+    ) {
+        val title = state.recognitionResult.trackName
+        val artist = state.recognitionResult.artist
+        when(action) {
             LockscreenOnTrackClicked.ASSISTANT -> {
                 val intent = Player.Assistant(
-                    state.recognitionResult.googleId ?: return@whenCreated,
-                    state.recognitionResult.trackName,
-                    state.recognitionResult.artist
+                    state.recognitionResult.googleId ?: return,
+                    title,
+                    artist
                 ).getIntent().apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -589,9 +611,42 @@ class AmbientMusicModForegroundService: LifecycleService() {
                     startActivity(intent)
                 }
             }
+            LockscreenOnTrackClicked.COPY -> {
+                val clipboard = getSystemService(ClipboardManager::class.java)
+                clipboard.setPrimaryClip(ClipData.newPlainText("track", "$title - $artist"))
+                Toast.makeText(this, R.string.lockscreen_track_copied, Toast.LENGTH_SHORT).show()
+            }
+            LockscreenOnTrackClicked.SPOTIFY -> {
+                openSearch("https://open.spotify.com/search/${Uri.encode("$title $artist")}")
+            }
+            LockscreenOnTrackClicked.YOUTUBE_MUSIC -> {
+                openSearch("https://music.youtube.com/search?q=${Uri.encode("$title $artist")}")
+            }
+            LockscreenOnTrackClicked.FAVOURITE -> {
+                val entry = historyRepository.getHistory().first().firstOrNull {
+                    it.title == title && it.artist == artist
+                }
+                if(entry != null) {
+                    historyRepository.setFavourite(entry.timestamp, true)
+                    Toast.makeText(this, R.string.lockscreen_track_favourited, Toast.LENGTH_SHORT)
+                        .show()
+                }else{
+                    Toast.makeText(this, R.string.lockscreen_track_not_in_history, Toast.LENGTH_SHORT)
+                        .show()
+                }
+            }
             LockscreenOnTrackClicked.NOTHING -> {
                 //No-op
             }
+        }
+    }
+
+    private fun openSearch(url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        unlockAndRun(getString(R.string.lockscreen_unlock_message_open_track)) {
+            startActivity(intent)
         }
     }
 
