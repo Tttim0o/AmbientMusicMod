@@ -59,6 +59,12 @@ enum class NotificationChannel(
         NotificationManager.IMPORTANCE_DEFAULT,
         R.string.notification_channel_backups_title,
         R.string.notification_channel_backups_subtitle
+    ),
+    MY_MUSIC (
+        "my_music",
+        NotificationManager.IMPORTANCE_LOW,
+        R.string.notification_channel_my_music_title,
+        R.string.notification_channel_my_music_subtitle
     )
 }
 
@@ -68,5 +74,6 @@ enum class NotificationId {
     UPDATES,
     ERRORS,
     WARNINGS,
-    BACKUP
+    BACKUP,
+    MY_MUSIC
 }

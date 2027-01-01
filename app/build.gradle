@@ -15,8 +15,8 @@ apply plugin: 'com.google.android.gms.oss-licenses-plugin'
 String DEFAULT_MANIFEST = "290:https://storage.googleapis.com/music-iq-db/updatable_ytm_db/20240901-030029/manifest.json"
 String DEFAULT_MANIFEST_V3 = "3099:https://storage.googleapis.com/music-iq-db/updatable_db_v3/20240901-030029/manifest.json"
 
-def tagName = 'v2.4-modernize.2'
-def version = 242
+def tagName = 'v2.4-modernize.3'
+def version = 243
 //Releases of this app are checked for here, in owner/name form
 def updateRepository = 'Tttim0o/AmbientMusicMod'
 
@@ -95,6 +95,10 @@ android {
     buildFeatures {
         viewBinding true
         aidl true
+    }
+    androidResources {
+        //The model is memory mapped, which needs it to be stored uncompressed
+        noCompress 'tflite'
     }
     namespace 'com.kieronquinn.app.ambientmusicmod'
 }
@@ -210,6 +214,9 @@ dependencies {
     implementation "androidx.room:room-runtime:$room_version"
     implementation "androidx.room:room-ktx:$room_version"
     ksp "androidx.room:room-compiler:$room_version"
+
+    //Runs the fingerprint model of the local recogniser
+    implementation 'com.google.ai.edge.litert:litert:1.4.2'
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.2.1'

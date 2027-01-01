@@ -71,6 +71,12 @@ class SettingsFragment: BaseSettingsFragment(), BackAvailable {
             R.drawable.ic_settings_recognition_buffer,
             onClick = viewModel::onRecognitionBufferClicked
         ),
+        GenericSettingsItem.Setting(
+            getString(R.string.my_music_title),
+            getString(R.string.my_music_content),
+            R.drawable.ic_music_database,
+            onClick = viewModel::onMyMusicClicked
+        ),
         GenericSettingsItem.SwitchSetting(
             state.triggerWhenScreenOn,
             getString(R.string.settings_trigger_when_screen_on),

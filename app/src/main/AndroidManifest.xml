@@ -94,6 +94,12 @@
         <service android:name=".service.AmbientMusicModForegroundService"
             android:foregroundServiceType="specialUse" />
 
+        <!-- Scanning the user's music for the recogniser -->
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            android:foregroundServiceType="specialUse"
+            tools:node="merge" />
+
         <service
             android:name=".service.QuickSettingTileService"
             android:exported="true"

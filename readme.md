@@ -24,6 +24,15 @@ Ambient Music Mod is a Shizuku/Sui app that ports Now Playing from Pixels to oth
 
 [![Screenshots](https://i.imgur.com/TTpzOQMl.png)](https://i.imgur.com/TTpzOQM.png)
 
+## My Music
+
+Now Playing's databases don't cover every country, for example there are none for Czechia or Slovakia. This fork has its own recogniser, which is used when Now Playing doesn't know a song:
+
+- Choose a folder with your music in Settings > My Music. It's fingerprinted on your device and never uploaded.
+- A few freely licensed songs by Czech and Slovak artists are included, see the [credits](app/src/main/assets/recogniser/CREDITS.md).
+
+It uses the [NMFP](https://zenodo.org/records/15719945) fingerprint model (AGPL-3.0).
+
 ## Installation
 
 Download the latest APK from the [Releases page](https://github.com/KieronQuinn/AmbientMusicMod/releases) and install it. Ambient Music Mod will download and install the latest Now Playing APK for you as part of the setup process.

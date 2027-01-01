@@ -73,6 +73,9 @@
             android:id="@+id/action_settingsFragment_to_settingsRecognitionBufferFragment"
             app:destination="@id/settingsRecognitionBufferFragment" />
         <action
+            android:id="@+id/action_settingsFragment_to_settingsMyMusicFragment"
+            app:destination="@id/settingsMyMusicFragment" />
+        <action
             android:id="@+id/action_settingsFragment_to_settingsBedtimeFragment"
             app:destination="@id/settingsBedtimeFragment" />
         <action
@@ -82,6 +85,11 @@
             android:id="@+id/action_settingsFragment_to_settingsExternalAccessFragment"
             app:destination="@id/settingsAdvancedExternalAccessFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/settingsMyMusicFragment"
+        android:name="com.kieronquinn.app.ambientmusicmod.ui.screens.settings.mymusic.SettingsMyMusicFragment"
+        android:label="@string/my_music_title"
+        tools:layout="@layout/fragment_settings_base" />
     <fragment
         android:id="@+id/settingsRecognitionPeriodFragment"
         android:name="com.kieronquinn.app.ambientmusicmod.ui.screens.settings.recognitionperiod.SettingsRecognitionPeriodFragment"

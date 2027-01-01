@@ -23,8 +23,8 @@ import kotlinx.coroutines.launch
 interface HistoryRepository {
 
     /**
-     *  Every recognised song in Pixel Ambient Music's history, newest first, excluding entries
-     *  the user has removed
+     *  Every recognised song in Pixel Ambient Music's history and found by this app's own
+     *  recogniser, newest first, excluding entries the user has removed
      */
     fun getHistory(): Flow<List<HistoryEntry>>
 
@@ -33,7 +33,10 @@ interface HistoryRepository {
 
 }
 
-class HistoryRepositoryImpl(context: Context): HistoryRepository {
+class HistoryRepositoryImpl(
+    private val localRecogniserRepository: LocalRecogniserRepository,
+    context: Context
+): HistoryRepository {
 
     companion object {
         private val URI_HISTORY = Uri.Builder()
@@ -62,7 +65,14 @@ class HistoryRepositoryImpl(context: Context): HistoryRepository {
         }
     }.flowOn(Dispatchers.IO)
 
-    override fun getHistory() = combine(history, dao.getAll()) { entries, flags ->
+    override fun getHistory() = combine(
+        history, localRecogniserRepository.getHistory(), dao.getAll()
+    ) { pamEntries, localEntries, flags ->
+        val entries = (pamEntries + localEntries.map {
+            HistoryEntry(
+                it.timestamp, it.title, it.artist, null, RecognitionSource.NNFP, null, false
+            )
+        }).sortedByDescending { it.timestamp }
         val flagMap = flags.associateBy { it.timestamp }
         entries.mapNotNull {
             val flag = flagMap[it.timestamp]

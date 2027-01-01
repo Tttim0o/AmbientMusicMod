@@ -340,6 +340,26 @@
     <string name="settings_history_summary_365_days">1 year</string>
     <string name="settings_history_summary_toast">Longer time lengths may incur high loading times</string>
 
+    <string name="my_music_title">My Music</string>
+    <string name="my_music_content">Recognise songs Now Playing doesn\'t know, using your own music</string>
+    <string name="my_music_switch">Use my music</string>
+    <string name="my_music_folder">Music folder</string>
+    <string name="my_music_folder_content">Choose a folder on this device. Your music is only used on this device and is never uploaded.</string>
+    <string name="my_music_scan">Scan music</string>
+    <string name="my_music_count">Songs which can be recognised: %1$d. Tap to scan for changes.</string>
+    <string name="my_music_unreadable">%1$s %2$d files couldn\'t be read.</string>
+    <string name="my_music_failed">No music could be read from this folder. Tap to try again.</string>
+    <string name="my_music_scanning">%1$d of %2$d new songs</string>
+    <string name="my_music_scanning_stop">Scanning: %1$d of %2$d new songs. Tap to stop.</string>
+    <string name="my_music_scanning_start">Looking for music… Tap to stop.</string>
+    <string name="my_music_included">Included Czech &amp; Slovak songs</string>
+    <string name="my_music_included_content">%1$d freely licensed songs by independent artists</string>
+    <string name="my_music_included_dialog">Songs from the Free Music Archive dataset (FMA). Only fingerprints are included, not the music.\n\n%1$s</string>
+    <string name="my_music_no_picker">No app to choose a folder with is installed</string>
+    <string name="notification_channel_my_music_title">My Music</string>
+    <string name="notification_channel_my_music_subtitle">Progress shown while your music is being scanned</string>
+    <string name="notification_my_music_title">Scanning your music</string>
+
     <string name="settings_bedtime">Disable at Bedtime</string>
     <string name="settings_bedtime_content">Prevent automatic recognitions from happening overnight to save battery: %1s</string>
     <string name="settings_bedtime_content_enabled">Enabled</string>

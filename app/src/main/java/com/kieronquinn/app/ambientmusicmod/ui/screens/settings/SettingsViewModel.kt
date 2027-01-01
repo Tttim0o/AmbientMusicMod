@@ -25,6 +25,7 @@ abstract class SettingsViewModel: ViewModel() {
     abstract fun onRecognitionPeriodClicked()
     abstract fun onRecognitionBufferClicked()
     abstract fun onTriggerWhenScreenOnChanged(enabled: Boolean)
+    abstract fun onMyMusicClicked()
     abstract fun onBedtimeClicked()
     abstract fun onAdvancedClicked()
     abstract fun onAlbumArtChanged(enabled: Boolean)
@@ -132,6 +133,12 @@ class SettingsViewModelImpl(
                 ).show()
             }
             historySummaryDays.set(days.days)
+        }
+    }
+
+    override fun onMyMusicClicked() {
+        viewModelScope.launch {
+            navigation.navigate(SettingsFragmentDirections.actionSettingsFragmentToSettingsMyMusicFragment())
         }
     }
 

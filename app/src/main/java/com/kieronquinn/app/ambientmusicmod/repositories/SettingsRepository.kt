@@ -50,6 +50,10 @@ interface SettingsRepository {
     val periodicBackupUri: AmbientMusicModSetting<String>
     val periodicBackupLastBackup: AmbientMusicModSetting<LastBackup>
 
+    //This app's own recogniser, and the folder of music it can recognise
+    val localRecogniserEnabled: AmbientMusicModSetting<Boolean>
+    val localRecogniserFolder: AmbientMusicModSetting<String>
+
     val shardsCacheHash: AmbientMusicModSetting<String>
 
     //The wallpaper colour to use (< Android 12)
@@ -223,6 +227,12 @@ class SettingsRepositoryImpl(
         private const val TRIGGER_WHEN_SCREEN_ON = "trigger_when_screen_on"
         private const val DEFAULT_TRIGGER_WHEN_SCREEN_ON = false
 
+        private const val LOCAL_RECOGNISER_ENABLED = "local_recogniser_enabled"
+        private const val DEFAULT_LOCAL_RECOGNISER_ENABLED = true
+
+        private const val LOCAL_RECOGNISER_FOLDER = "local_recogniser_folder"
+        private const val DEFAULT_LOCAL_RECOGNISER_FOLDER = ""
+
         private const val BEDTIME_MODE_ENABLED = "bedtime_mode"
         private const val DEFAULT_BEDTIME_MODE_ENABLED = false
 
@@ -320,6 +330,14 @@ class SettingsRepositoryImpl(
 
     override val triggerWhenScreenOn = boolean(
         TRIGGER_WHEN_SCREEN_ON, DEFAULT_TRIGGER_WHEN_SCREEN_ON
+    )
+
+    override val localRecogniserEnabled = boolean(
+        LOCAL_RECOGNISER_ENABLED, DEFAULT_LOCAL_RECOGNISER_ENABLED
+    )
+
+    override val localRecogniserFolder = string(
+        LOCAL_RECOGNISER_FOLDER, DEFAULT_LOCAL_RECOGNISER_FOLDER
     )
 
     override val bedtimeModeEnabled = boolean(BEDTIME_MODE_ENABLED, DEFAULT_BEDTIME_MODE_ENABLED)

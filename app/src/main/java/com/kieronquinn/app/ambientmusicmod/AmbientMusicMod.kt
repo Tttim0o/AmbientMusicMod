@@ -14,6 +14,8 @@ import com.kieronquinn.app.ambientmusicmod.components.navigation.SetupNavigation
 import com.kieronquinn.app.ambientmusicmod.components.navigation.SetupNavigationImpl
 import com.kieronquinn.app.ambientmusicmod.components.navigation.TracklistNavigation
 import com.kieronquinn.app.ambientmusicmod.components.navigation.TracklistNavigationImpl
+import com.kieronquinn.app.ambientmusicmod.repositories.LocalRecogniserRepository
+import com.kieronquinn.app.ambientmusicmod.repositories.LocalRecogniserRepositoryImpl
 import com.kieronquinn.app.ambientmusicmod.repositories.AccessibilityRepository
 import com.kieronquinn.app.ambientmusicmod.repositories.AccessibilityRepositoryImpl
 import com.kieronquinn.app.ambientmusicmod.repositories.AmbientServiceRepository
@@ -106,6 +108,8 @@ import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.bedtime.SettingsB
 import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.bedtime.SettingsBedtimeViewModelImpl
 import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.extracountrypicker.SettingsExtraCountryPickerViewModel
 import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.extracountrypicker.SettingsExtraCountryPickerViewModelImpl
+import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.mymusic.SettingsMyMusicViewModel
+import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.mymusic.SettingsMyMusicViewModelImpl
 import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.recognitionbuffer.SettingsRecognitionBufferViewModel
 import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.recognitionbuffer.SettingsRecognitionBufferViewModelImpl
 import com.kieronquinn.app.ambientmusicmod.ui.screens.settings.recognitionperiod.SettingsRecognitionPeriodViewModel
@@ -172,7 +176,7 @@ class AmbientMusicMod: Application() {
         single<SetupNavigation> { SetupNavigationImpl() }
         single<ShizukuServiceRepository> { ShizukuServiceRepositoryImpl(get(), get()) }
         single<AmbientServiceRepository> { AmbientServiceRepositoryImpl(get()) }
-        single<RecognitionRepository> { RecognitionRepositoryImpl(get(), get(), get()) }
+        single<RecognitionRepository> { RecognitionRepositoryImpl(get(), get(), get(), get()) }
         single<RemoteSettingsRepository> { RemoteSettingsRepositoryImpl(get(), get(), get(), get(), get(), get(), get(), get()) }
         single<AccessibilityRepository> { AccessibilityRepositoryImpl(get()) }
         single<BedtimeRepository> { BedtimeRepositoryImpl(get(), get()) }
@@ -184,7 +188,8 @@ class AmbientMusicMod: Application() {
         single<JobsRepository>(createdAtStart = true) { JobsRepositoryImpl(get(), get(), get()) }
         single<ExternalAccessRepository> { ExternalAccessRepositoryImpl(get(), get(), get()) }
         single<DiagnosticsRepository> { DiagnosticsRepositoryImpl(get(), get(), get()) }
-        single<HistoryRepository> { HistoryRepositoryImpl(get()) }
+        single<LocalRecogniserRepository> { LocalRecogniserRepositoryImpl(get(), get(), get()) }
+        single<HistoryRepository> { HistoryRepositoryImpl(get(), get()) }
         single { BlurProvider.getBlurProvider(resources) }
         single { createMarkwon() }
         single { Gson() }
@@ -207,6 +212,7 @@ class AmbientMusicMod: Application() {
         viewModel<SettingsViewModel> { SettingsViewModelImpl(get(), get(), get(), get()) }
         viewModel<SettingsRecognitionPeriodViewModel> { SettingsRecognitionPeriodViewModelImpl(get()) }
         viewModel<SettingsRecognitionBufferViewModel> { SettingsRecognitionBufferViewModelImpl(get()) }
+        viewModel<SettingsMyMusicViewModel> { SettingsMyMusicViewModelImpl(get(), get(), get()) }
         viewModel<SettingsBedtimeViewModel> { SettingsBedtimeViewModelImpl(get()) }
         viewModel<HistoryViewModel> { HistoryViewModelImpl(get(), get()) }
         viewModel<SettingsAdvancedViewModel> { SettingsAdvancedViewModelImpl(get(), get(), get(), get()) }

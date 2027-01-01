@@ -59,6 +59,7 @@ interface RecognitionRepository {
 class RecognitionRepositoryImpl(
     private val ambientServiceRepository: AmbientServiceRepository,
     private val shizukuServiceRepository: ShizukuServiceRepository,
+    private val localRecogniserRepository: LocalRecogniserRepository,
     context: Context
 ): RecognitionRepository, KoinComponent {
 
@@ -101,6 +102,9 @@ class RecognitionRepositoryImpl(
             trySend(RecognitionState.Error(ErrorReason.DISABLED))
             close()
         }
+        //Recordings are needed to try songs Pixel Ambient Music doesn't know with our own recogniser
+        val useLocalRecogniser = source == RecognitionSource.NNFP
+                && localRecogniserRepository.isEnabled()
         var hasStarted = false
         async {
             delay(RECOGNITION_CALLBACK_TIMEOUT)
@@ -125,17 +129,33 @@ class RecognitionRepositoryImpl(
                 metadata: RecognitionMetadata?
             ) {
                 hasStarted = true
+                result.stripAudioIfNeeded(includeAudio)
                 trySend(RecognitionState.Recognised(result, metadata))
                 close()
             }
 
             override fun onRecognitionFailed(result: RecognitionFailure) {
                 hasStarted = true
-                trySend(RecognitionState.Failed(result))
-                close()
+                val audio = result.audio
+                if(!useLocalRecogniser || audio == null
+                    || result.failureReason !is RecognitionFailureReason.NoMatch) {
+                    trySend(RecognitionState.Failed(result.stripAudioIfNeeded(includeAudio)))
+                    close()
+                    return
+                }
+                launch {
+                    val match = localRecogniserRepository.recognise(audio)
+                    match?.recognitionResult?.stripAudioIfNeeded(includeAudio)
+                    trySend(
+                        match ?: RecognitionState.Failed(result.stripAudioIfNeeded(includeAudio))
+                    )
+                    close()
+                }
             }
         }
-        val metadata = RecognitionCallbackMetadata(source, includeAudio)
+        val metadata = RecognitionCallbackMetadata(
+            source, includeAudio || useLocalRecogniser
+        )
         val service = getService() ?: run {
             hasStarted = true
             trySend(RecognitionState.Error(ErrorReason.API_INCOMPATIBLE))

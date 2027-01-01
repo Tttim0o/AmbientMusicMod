@@ -56,3 +56,4 @@ jobs:
             echo "===== crash buffer ====="; cat crash.txt
             echo "===== AndroidRuntime ====="; cat runtime.txt
             adb shell pidof com.kieronquinn.app.ambientmusicmod && echo "APP STILL RUNNING" || echo "APP NOT RUNNING"
+            bash ./gradlew connectedDebugAndroidTest --stacktrace
